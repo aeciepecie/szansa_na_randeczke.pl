@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Pula randkowa w Polsce</title>
+<style>
+body { font-family: Arial; padding: 40px; background:#f4f4f4; }
+.box { background:#fff; padding:25px; max-width:700px; margin:auto; border-radius:8px; }
+.hidden { display:none; }
+button { padding:10px 16px; font-size:16px; cursor:pointer; }
+.button-container { display:flex; justify-content: space-between; margin-top:20px; }
+.highlight { font-weight:bold; }
+.result { font-size:18px; line-height:1.5; }
+.option { margin:6px 0; }
+</style>
+</head>
+<body>
+<div class="box">
+
+<!-- STRONA 0: Intro -->
+<div id="page-intro">
+<h1>Pula randkowa w Polsce</h1>
+<p>Ta strona pokazuje, jak kolejne preferencje randkowe zawężają pulę potencjalnych osób w Polsce.</p>
+<p>Wszystkie obliczenia są przybliżone i służą jedynie zobrazowaniu tego procesu.</p>
+<button onclick="startQuiz()">Zaczynam</button>
+</div>
+
+<!-- STRONA 1: Płeć -->
+<div id="page-gender" class="hidden">
+<h2>Pytanie 1: Płeć</h2>
+<div class="option"><input type="checkbox" id="noGenderPreference" onchange="toggleGenderOptions()"> Płeć nie ma dla mnie znaczenia</div>
+<div class="option"><input type="checkbox" id="women" onchange="uncheckNoPref()"> Szukam kobiety</div>
+<div class="option"><input type="checkbox" id="men" onchange="uncheckNoPref()"> Szukam mężczyzny</div>
+<div class="option"><input type="checkbox" id="nonbinary" onchange="uncheckNoPref()"> Szukam osoby niebinarnej</div>
+<div class="option"><input type="checkbox" id="excludeTrans" onchange="uncheckNoPref()"> Nie interesują mnie osoby transpłciowe</div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="submitGender()">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 2: Wynik po płci -->
+<div id="page-gender-result" class="hidden">
+<h2>Wynik po pytaniu 1</h2>
+<div class="result" id="genderResult"></div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="goTo('page-age')">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 3: Wiek -->
+<div id="page-age" class="hidden">
+<h2>Pytanie 2: Wiek</h2>
+<p>Wybrany przedział: <span id="ageLabel">18 – 35 lat</span></p>
+<input type="range" min="1" max="120" value="18" id="ageMin">
+<input type="range" min="1" max="120" value="35" id="ageMax">
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="submitAge()">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 4: Wynik po wieku -->
+<div id="page-age-result" class="hidden">
+<h2>Wynik po pytaniu 2</h2>
+<div class="result" id="ageResult"></div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="goTo('page-height')">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 5: Wzrost -->
+<div id="page-height" class="hidden">
+<h2>Pytanie 3: Wzrost</h2>
+<div class="option"><input type="checkbox" id="heightNoPref" onchange="toggleHeight()"> Nie ma to dla mnie znaczenia</div>
+<p>Wybrany przedział: <span id="heightLabel">1,60 – 1,80 m</span></p>
+<input type="range" min="1.0" max="2.3" value="1.6" step="0.01" id="heightMin">
+<input type="range" min="1.0" max="2.3" value="1.8" step="0.01" id="heightMax">
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="submitHeight()">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 6: Wynik po wzroście -->
+<div id="page-height-result" class="hidden">
+<h2>Wynik po pytaniu 3</h2>
+<div class="result" id="heightResult"></div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="goTo('page-education')">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 7: Wykształcenie -->
+<div id="page-education" class="hidden">
+<h2>Pytanie 4: Wykształcenie</h2>
+<div class="option"><input type="checkbox" id="eduNoPref" onchange="toggleEducationOptions()"> Nie ma to dla mnie znaczenia</div>
+<div class="option"><input type="checkbox" id="eduBasic" onchange="uncheckEduNoPref()"> Wykształcenie podstawowe</div>
+<div class="option"><input type="checkbox" id="eduMedium" onchange="uncheckEduNoPref()"> Wykształcenie średnie</div>
+<div class="option"><input type="checkbox" id="eduHigher" onchange="uncheckEduNoPref()"> Wykształcenie wyższe</div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="submitEducation()">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 8: Wynik po wykształceniu -->
+<div id="page-education-result" class="hidden">
+<h2>Wynik po pytaniu 4</h2>
+<div class="result" id="eduResult"></div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="goTo('page-income')">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 9: Zarobki -->
+<div id="page-income" class="hidden">
+<h2>Pytanie 5: Zarobki</h2>
+<div class="option"><input type="checkbox" id="incomeNoPref" onchange="toggleIncomeOptions()"> Nie ma to dla mnie znaczenia</div>
+<div class="option"><input type="checkbox" id="incomeLow" onchange="uncheckIncomeNoPref()"> Minimalne</div>
+<div class="option"><input type="checkbox" id="incomeMedium" onchange="uncheckIncomeNoPref()"> Średnie</div>
+<div class="option"><input type="checkbox" id="incomeHigh" onchange="uncheckIncomeNoPref()"> Wyższe</div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="submitIncome()">Dalej</button>
+</div>
+</div>
+
+<!-- STRONA 10: Wynik po zarobkach -->
+<div id="page-income-result" class="hidden">
+<h2>Wynik po pytaniu 5</h2>
+<div class="result" id="incomeResult"></div>
+<div class="button-container">
+<button onclick="goBack()">Wstecz</button>
+<button onclick="alert('To koniec')">Zakończ</button>
+</div>
+</div>
+
+</div>
+
+<script>
+// --- DANE POPULACJI ---
+const populationTotal = 38000000;
+const genderData = { women:0.51, men:0.48, nonbinary:0.01 };
+const transData = { women:0.02, men:0.02 };
+const ageDistribution = [
+ {min:1,max:5,p:0.06},{min:6,max:17,p:0.17},{min:18,max:24,p:0.09},{min:25,max:34,p:0.15},
+ {min:35,max:44,p:0.14},{min:45,max:54,p:0.13},{min:55,max:64,p:0.12},{min:65,max:120,p:0.14}
+];
+const educationData = { basic:0.2, medium:0.5, higher:0.3 };
+const incomeData = { low:0.3, medium:0.5, high:0.2 };
+
+// Historia procentowa dla każdej odpowiedzi
+let history = [];  
+let currentPage="page-intro";
+
+// --- START QUIZU ---
+function startQuiz(){
+  history = [];
+  currentPage = "page-intro";
+
+  // reset checkboxów
+  ["noGenderPreference","women","men","nonbinary","excludeTrans",
+   "eduNoPref","eduBasic","eduMedium","eduHigher",
+   "incomeNoPref","incomeLow","incomeMedium","incomeHigh",
+   "heightNoPref"].forEach(id=>{
+     const el=document.getElementById(id);
+     if(el){ el.checked=false; el.disabled=false; }
+  });
+
+  // reset sliderów
+  const ageMinEl = document.getElementById("ageMin");
+  const ageMaxEl = document.getElementById("ageMax");
+  const heightMinEl = document.getElementById("heightMin");
+  const heightMaxEl = document.getElementById("heightMax");
+  if(ageMinEl) ageMinEl.value = 18;
+  if(ageMaxEl) ageMaxEl.value = 35;
+  if(heightMinEl) heightMinEl.value = 1.6;
+  if(heightMaxEl) heightMaxEl.value = 1.8;
+
+  updateAgeLabel();
+  updateHeightLabel();
+  goTo("page-gender");
+}
+
+// --- NAWIGACJA ---
+function goTo(id){
+  document.getElementById(currentPage).classList.add("hidden");
+  document.getElementById(id).classList.remove("hidden");
+  currentPage=id;
+}
+function goBack(){
+  const pages=["page-intro","page-gender","page-gender-result","page-age","page-age-result",
+               "page-height","page-height-result","page-education","page-education-result",
+               "page-income","page-income-result"];
+  const idx = pages.indexOf(currentPage);
+  if(idx>0) goTo(pages[idx-1]);
+}
+
+// --- PŁEĆ ---
+function toggleGenderOptions(){ const noPref=document.getElementById("noGenderPreference").checked;
+  ["women","men","nonbinary","excludeTrans"].forEach(id=>document.getElementById(id).disabled=noPref);}
+function uncheckNoPref(){ document.getElementById("noGenderPreference").checked=false;
+  ["women","men","nonbinary","excludeTrans"].forEach(id=>document.getElementById(id).disabled=false);}
+function submitGender(){
+  const noPref=document.getElementById("noGenderPreference").checked;
+  const women=document.getElementById("women").checked;
+  const men=document.getElementById("men").checked;
+  const nonbinary=document.getElementById("nonbinary").checked;
+  const excludeTrans=document.getElementById("excludeTrans").checked;
+  let p=1;
+  if(!noPref){p=0; if(women)p+=genderData.women; if(men)p+=genderData.men; if(nonbinary)p+=genderData.nonbinary;
+    if(excludeTrans){let tr=0; if(women)tr+=genderData.women*transData.women; if(men)tr+=genderData.men*transData.men; p*=(1-tr);} }
+  history[0] = p;
+  document.getElementById("genderResult").innerHTML=
+    `Po tej odpowiedzi wykluczył*aś <span class="highlight">${((1-p)*100).toFixed(2)}%</span> społeczeństwa.<br>
+     W Twojej puli randkowej zostaje <span class="highlight">${(p*100).toFixed(2)}</span>
+     (${Math.round(p*populationTotal).toLocaleString("pl-PL")} osób).`;
+  goTo("page-gender-result");
+}
+
+// --- WIEK ---
+const ageMin = document.getElementById("ageMin");
+const ageMax = document.getElementById("ageMax");
+const ageLabel = document.getElementById("ageLabel");
+function updateAgeLabel(){ ageLabel.innerText=`${Math.min(ageMin.value,ageMax.value)} – ${Math.max(ageMin.value,ageMax.value)} lat`; }
+ageMin.oninput=updateAgeLabel; ageMax.oninput=updateAgeLabel;
+function submitAge(){
+  let min=Math.min(ageMin.value,ageMax.value), max=Math.max(ageMin.value,ageMax.value), p=0;
+  ageDistribution.forEach(g=>{
+    if(max<g.min || min>g.max) return;
+    const overlap=Math.min(max,g.max)-Math.max(min,g.min)+1;
+    p+=g.p*(overlap/(g.max-g.min+1));
+  });
+  history[1] = p;
+  const total = history.reduce((acc,v)=>acc*v,1);
+  document.getElementById("ageResult").innerHTML=
+    `Po tej odpowiedzi wykluczył*aś <span class="highlight">${((1-p)*100).toFixed(2)}%</span> społeczeństwa.<br>
+     W Twojej puli randkowej zostaje <span class="highlight">${(total*100).toFixed(2)}</span>
+     (${Math.round(total*populationTotal).toLocaleString("pl-PL")} osób).`;
+  goTo("page-age-result");
+}
+
+// --- WZROST ---
+const heightMin = document.getElementById("heightMin");
+const heightMax = document.getElementById("heightMax");
+const heightLabel = document.getElementById("heightLabel");
+const heightNoPref = document.getElementById("heightNoPref");
+function updateHeightLabel(){ heightLabel.innerText=`${parseFloat(heightMin.value).toFixed(2)} – ${parseFloat(heightMax.value).toFixed(2)} m`; }
+heightMin.oninput=updateHeightLabel; heightMax.oninput=updateHeightLabel;
+heightNoPref.onchange=function(){ heightMin.disabled=this.checked; heightMax.disabled=this.checked; }
+function submitHeight(){ let p=heightNoPref.checked?1:0.9; history[2]=p;
+  const total = history.reduce((acc,v)=>acc*v,1);
+  document.getElementById("heightResult").innerHTML=
+    `Po tej odpowiedzi wykluczył*aś <span class="highlight">${((1-p)*100).toFixed(2)}%</span> społeczeństwa.<br>
+     W Twojej puli randkowej zostaje <span class="highlight">${(total*100).toFixed(2)}</span>
+     (${Math.round(total*populationTotal).toLocaleString("pl-PL")} osób).`;
+  goTo("page-height-result");
+}
+
+// --- WYKSZTAŁCENIE ---
+function toggleEducationOptions(){ const noPref=document.getElementById("eduNoPref").checked;
+  ["eduBasic","eduMedium","eduHigher"].forEach(id=>document.getElementById(id).disabled=noPref);}
+function uncheckEduNoPref(){ document.getElementById("eduNoPref").checked=false; ["eduBasic","eduMedium","eduHigher"].forEach(id=>document.getElementById(id).disabled=false);}
+function submitEducation(){ let p=1;
+  const noPref=document.getElementById("eduNoPref").checked;
+  if(!noPref){p=0; if(document.getElementById("eduBasic").checked)p+=educationData.basic;
+    if(document.getElementById("eduMedium").checked)p+=educationData.medium;
+    if(document.getElementById("eduHigher").checked)p+=educationData.higher;}
+  history[3]=p;
+  const total = history.reduce((acc,v)=>acc*v,1);
+  document.getElementById("eduResult").innerHTML=
+    `Po tej odpowiedzi wykluczył*aś <span class="highlight">${((1-p)*100).toFixed(2)}</span> społeczeństwa.<br>
+     W Twojej puli randkowej zostaje <span class="highlight">${(total*100).toFixed(2)}</span>
+     (${Math.round(total*populationTotal).toLocaleString("pl-PL")} osób).`;
+  goTo("page-education-result");
+}
+
+// --- ZAROBKI ---
+function toggleIncomeOptions(){ const noPref=document.getElementById("incomeNoPref").checked;
+  ["incomeLow","incomeMedium","incomeHigh"].forEach(id=>document.getElementById(id).disabled=noPref);}
+function uncheckIncomeNoPref(){ document.getElementById("incomeNoPref").checked=false;
+  ["incomeLow","incomeMedium","incomeHigh"].forEach(id=>document.getElementById(id).disabled=false);}
+function submitIncome(){ let p=1;
+  const noPref=document.getElementById("incomeNoPref").checked;
+  if(!noPref){p=0; if(document.getElementById("incomeLow").checked)p+=incomeData.low;
+    if(document.getElementById("incomeMedium").checked)p+=incomeData.medium;
+    if(document.getElementById("incomeHigh").checked)p+=incomeData.high;}
+  history[4]=p;
+  const total = history.reduce((acc,v)=>acc*v,1);
+  document.getElementById("incomeResult").innerHTML=
+    `Po tej odpowiedzi wykluczył*aś <span class="highlight">${((1-p)*100).toFixed(2)}</span> społeczeństwa.<br>
+     W Twojej puli randkowej zostaje <span class="highlight">${(total*100).toFixed(2)}</span>
+     (${Math.round(total*populationTotal).toLocaleString("pl-PL")} osób).`;
+  goTo("page-income-result");
+}
+</script>
+</body>
+</html>
